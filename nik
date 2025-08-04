@@ -1,0 +1,280 @@
+
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuiz Kemerdekaan Malaysia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #ffffff;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #certificate-content {
+            font-family: 'Playfair Display', serif;
+            border: 10px solid #a0522d;
+            border-radius: 1rem;
+            background-color: #fdfbf7;
+            padding: 3rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-container, #certificate-container * {
+                visibility: visible;
+            }
+            #certificate-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 2rem;
+            }
+            #certificate-buttons {
+                display: none;
+            }
+            #certificate-content {
+                border-width: 5px;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="bg-white p-8 rounded-xl shadow-lg w-full max-w-2xl text-center">
+        <div id="cover-page">
+            <img src="http://googleusercontent.com/file_content/1" alt="Logo Sekolah Kebangsaan Perol" class="mx-auto mb-4" style="max-height: 150px;">
+            <h2 class="text-2xl font-bold mb-4 text-gray-700">SEKOLAH KEBANGSAAN PEROL</h2>
+            <h1 class="text-4xl font-bold mb-4 text-gray-800">Kuiz Merdeka 2025</h1>
+            <p class="text-gray-600 mb-8">
+                Uji pengetahuan anda tentang sejarah dan kemerdekaan Malaysia dengan menjawab 20 soalan ini.
+            </p>
+            <button id="start-quiz-btn" class="w-full py-3 px-6 text-white font-semibold rounded-lg shadow-md transition-all duration-300 transform hover:scale-105 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                Mula Kuiz
+            </button>
+            <p class="mt-8 text-sm text-gray-500 italic">Disediakan oleh: Cikgoo Nick</p>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div class="text-right text-sm font-semibold text-gray-600 mb-4">
+                <span id="timer-display">Masa: 00:00</span>
+            </div>
+            <div id="question-text" class="text-xl font-semibold mb-2 text-gray-700"></div>
+            <p id="feedback-message" class="text-lg font-bold my-4 hidden"></p>
+            <div id="options-container" class="space-y-3 mb-6"></div>
+            <button id="next-btn" class="w-full py-3 px-6 text-white font-semibold rounded-lg shadow-md transition-all duration-300 transform hover:scale-105 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50" disabled></button>
+        </div>
+        
+        <div id="details-input-container" class="hidden text-left">
+            <h2 class="text-2xl font-bold mb-4 text-gray-700 text-center">Masukkan Nama & Kelas</h2>
+            <div class="mb-4">
+                <label for="student-name" class="block text-gray-700 font-semibold mb-2">Nama Penuh:</label>
+                <input type="text" id="student-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="mb-6">
+                <label for="student-class" class="block text-gray-700 font-semibold mb-2">Kelas:</label>
+                <input type="text" id="student-class" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div id="status-message" class="text-center text-sm mb-4"></div>
+            <button id="submit-details-btn" class="w-full py-3 px-6 text-white font-semibold rounded-lg shadow-md transition-all duration-300 transform hover:scale-105 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                Lihat Keputusan
+            </button>
+        </div>
+
+        <div id="results-container" class="hidden">
+            <h2 class="text-2xl font-bold mb-4 text-center">Keputusan Kuiz</h2>
+            <div class="text-left mb-6 bg-gray-100 p-4 rounded-lg">
+                <p id="student-info" class="text-lg text-gray-700 mb-2"></p>
+                <p id="final-score" class="text-lg font-bold text-gray-800"></p>
+                <p id="time-taken-info" class="text-lg text-gray-700 mb-2"></p>
+            </div>
+            <div id="result-message" class="text-lg text-gray-700 mb-6 text-center"></div>
+            <button id="generate-cert-btn" class="w-full mb-3 py-3 px-6 text-white font-semibold rounded-lg shadow-md transition-all duration-300 transform hover:scale-105 bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50">
+                Jana Sijil
+            </button>
+        </div>
+
+        <div id="certificate-container" class="hidden p-4">
+            <div id="certificate-content">
+                <div class="text-center">
+                    <img src="http://googleusercontent.com/file_content/1" alt="Logo Sekolah" class="mx-auto mb-4" style="max-height: 100px;">
+                    <h2 class="text-xl font-bold text-gray-700 mb-2">SEKOLAH KEBANGSAAN PEROL</h2>
+                    <h1 class="text-5xl font-bold my-8 text-yellow-800">Sijil Pencapaian</h1>
+                    <p class="text-lg mb-4 text-gray-800">Dengan ini disahkan bahawa</p>
+                    <p id="cert-student-name" class="text-4xl font-bold text-gray-900 mb-4 underline decoration-2 decoration-amber-500"></p>
+                    <p class="text-lg mb-4 text-gray-800">dari kelas <span id="cert-student-class" class="font-bold text-gray-900"></span></p>
+                    <p class="text-lg mb-6 text-gray-800">telah berjaya melengkapkan Kuiz Merdeka 2025 dengan markah</p>
+                    <p id="cert-final-score" class="text-3xl font-bold text-green-700 mb-6"></p>
+                    <p class="text-lg mb-8 text-gray-800">pada <span id="cert-date" class="font-bold text-gray-900"></span>.</p>
+                    <p class="mt-8 text-sm text-gray-600 italic">Disediakan oleh: Cikgoo Nick</p>
+                </div>
+            </div>
+            <div id="certificate-buttons" class="mt-6 flex justify-center space-x-4">
+                <button id="print-cert-btn" class="py-2 px-6 text-white font-semibold rounded-lg shadow-md bg-blue-600 hover:bg-blue-700">Cetak Sijil</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const googleAppsScriptURL = 'https://script.google.com/macros/s/AKfycbw2yRc2dnLZOhUq2WU02b22FIw0YBcTTBeJ1dGxzamw_Y5T9GG3WZ2e3eyR45sVD-J0dg/exec';
+        const quizQuestions = [
+            { question: "Pada tarikh berapakah Persekutuan Tanah Melayu diisytiharkan merdeka?", options: ["31 Ogos 1957", "16 September 1963", "9 Julai 1963", "30 Ogos 1957"], answer: "31 Ogos 1957" },
+            { question: "Siapakah yang digelar sebagai 'Bapa Kemerdekaan Malaysia'?", options: ["Tun Abdul Razak Hussein", "Tunku Abdul Rahman Putra Al-Haj", "Tun Hussein Onn", "Tun Dr. Mahathir Mohamad"], answer: "Tunku Abdul Rahman Putra Al-Haj" },
+            { question: "Di manakah laungan 'Merdeka!' dilaungkan buat pertama kalinya?", options: ["Stadium Negara", "Dataran Merdeka", "Stadium Merdeka", "Parlimen"], answer: "Stadium Merdeka" },
+            { question: "Berapa kalikah Tunku Abdul Rahman melaungkan 'Merdeka!' pada malam kemerdekaan?", options: ["Tiga", "Lima", "Tujuh", "Sembilan"], answer: "Tujuh" },
+            { question: "Siapakah Perdana Menteri Malaysia yang pertama?", options: ["Tunku Abdul Rahman", "Tun Abdul Razak", "Tun Hussein Onn", "Tun Dr. Mahathir Mohamad"], answer: "Tunku Abdul Rahman" },
+            { question: "Apakah nama bendera kebangsaan Malaysia?", options: ["Jalur Gemilang", "Bendera Malaysia", "Sang Saka Malaya", "Bulan Bintang"], answer: "Jalur Gemilang" },
+            { question: "Berapakah jumlah bucu bintang yang terdapat pada bendera Malaysia?", options: ["12", "13", "14", "15"], answer: "14" },
+            { question: "Tahun berapakah Singapura, Sabah dan Sarawak menyertai pembentukan Malaysia?", options: ["1957", "1960", "1963", "1965"], answer: "1963" },
+            { question: "Siapakah Yang di-Pertuan Agong Malaysia yang pertama?", options: ["Sultan Abdul Halim Mu'adzam Shah", "Tuanku Abdul Rahman ibni Tuanku Muhammad", "Sultan Azlan Shah", "Sultan Ahmad Shah"], answer: "Tuanku Abdul Rahman ibni Tuanku Muhammad" },
+            { question: "Apakah nama lagu kebangsaan Malaysia?", options: ["Tanah Tumpahnya Darahku", "Negaraku", "Malaysia Berjaya", "Jalur Gemilang"], answer: "Negaraku" },
+            { question: "Apakah nama gabungan parti politik yang memperjuangkan kemerdekaan?", options: ["Barisan Nasional", "Pakatan Harapan", "Parti Perikatan", "Gabungan Perikatan"], answer: "Parti Perikatan" },
+            { question: "Siapakah tokoh yang digelar 'Bapa Perpaduan Malaysia'?", options: ["Tun Hussein Onn", "Tun V.T. Sambanthan", "Tunku Abdul Rahman", "Tun Tan Cheng Lock"], answer: "Tunku Abdul Rahman" },
+            { question: "Apakah rukun ketiga dalam Rukun Negara?", options: ["Kesetiaan kepada Raja dan Negara", "Kedaulatan Undang-Undang", "Keluhuran Perlembagaan", "Kesopanan dan Kesusilaan"], answer: "Keluhuran Perlembagaan" },
+            { question: "Siapakah pemimpin yang mewakili kaum India dalam Parti Perikatan?", options: ["Tun Sambanthan", "Tun Tan Cheng Lock", "Tun V.T. Sambanthan", "Tun Hussein Onn"], answer: "Tun V.T. Sambanthan" },
+            { question: "Bendera Jalur Gemilang mempunyai berapa jalur?", options: ["12", "14", "16", "18"], answer: "14" },
+            { question: "Apakah gelaran yang diberikan kepada Tun Dr. Mahathir Mohamad?", options: ["Bapa Pembangunan", "Bapa Kemerdekaan", "Bapa Pemodenan", "Bapa Wawasan"], answer: "Bapa Pemodenan" },
+            { question: "Apakah nama asal Stadium Merdeka?", options: ["Stadium Kuala Lumpur", "Stadium Kebangsaan", "Stadium Malaya", "Stadium Tunku Abdul Rahman"], answer: "Stadium Merdeka" },
+            { question: "Apakah nama Persekutuan Tanah Melayu selepas 16 September 1963?", options: ["Persekutuan Malaysia", "Malaysia", "Republik Malaysia", "Kerajaan Malaysia"], answer: "Malaysia" },
+            { question: "Pilihan Raya Umum pertama diadakan pada tahun berapakah?", options: ["1955", "1957", "1963", "1959"], answer: "1955" },
+            { question: "Apakah moto negara Malaysia?", options: ["Bersekutu Bertambah Mutu", "Rakyat Didahulukan, Pencapaian Diutamakan", "Malaysia Prihatin", "Cintailah Malaysia"], answer: "Bersekutu Bertambah Mutu" }
+        ];
+
+        let currentQuestionIndex = 0, score = 0, selectedAnswer = null, studentName = '', studentClass = '', startTime = null, timeTaken = null, timerInterval = null;
+        const coverPageEl = document.getElementById('cover-page'), startQuizBtnEl = document.getElementById('start-quiz-btn'), quizContentEl = document.getElementById('quiz-content'), questionTextEl = document.getElementById('question-text'), feedbackMessageEl = document.getElementById('feedback-message'), optionsContainerEl = document.getElementById('options-container'), nextBtnEl = document.getElementById('next-btn'), detailsInputContainerEl = document.getElementById('details-input-container'), studentNameInputEl = document.getElementById('student-name'), studentClassInputEl = document.getElementById('student-class'), submitDetailsBtnEl = document.getElementById('submit-details-btn'), statusMessageEl = document.getElementById('status-message'), resultsContainerEl = document.getElementById('results-container'), studentInfoEl = document.getElementById('student-info'), finalScoreEl = document.getElementById('final-score'), resultMessageEl = document.getElementById('result-message'), timeTakenInfoEl = document.getElementById('time-taken-info'), timerDisplayEl = document.getElementById('timer-display'), generateCertBtnEl = document.getElementById('generate-cert-btn'), certificateContainerEl = document.getElementById('certificate-container'), certStudentNameEl = document.getElementById('cert-student-name'), certStudentClassEl = document.getElementById('cert-student-class'), certFinalScoreEl = document.getElementById('cert-final-score'), certDateEl = document.getElementById('cert-date'), printCertBtnEl = document.getElementById('print-cert-btn');
+        function startQuiz() {
+            coverPageEl.classList.add('hidden');
+            quizContentEl.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            startTime = Date.now();
+            startTimer();
+            displayQuestion();
+        }
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const secondsElapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(secondsElapsed / 60);
+                const seconds = secondsElapsed % 60;
+                timerDisplayEl.textContent = `Masa: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }, 1000);
+        }
+        function stopTimer() {
+            clearInterval(timerInterval);
+            timeTaken = (Date.now() - startTime) / 1000;
+        }
+        function displayQuestion() {
+            while (optionsContainerEl.firstChild) optionsContainerEl.removeChild(optionsContainerEl.firstChild);
+            nextBtnEl.disabled = true;
+            feedbackMessageEl.classList.add('hidden');
+            selectedAnswer = null;
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            questionTextEl.textContent = `Soalan ${currentQuestionIndex + 1} dari 20: ${currentQuestion.question}`;
+            nextBtnEl.textContent = (currentQuestionIndex === quizQuestions.length - 1) ? "Hantar & Lihat Keputusan" : "Soalan Seterusnya";
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'w-full py-3 px-6 bg-gray-200 text-gray-800 font-semibold rounded-lg shadow-sm transition-all duration-200 transform hover:scale-105 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50';
+                button.addEventListener('click', () => selectAnswer(button, option));
+                optionsContainerEl.appendChild(button);
+            });
+        }
+        function selectAnswer(button, option) {
+            if (selectedAnswer !== null) return;
+            selectedAnswer = option;
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            const isCorrect = option === currentQuestion.answer;
+            feedbackMessageEl.classList.remove('hidden');
+            nextBtnEl.disabled = false;
+            if (isCorrect) {
+                score++;
+                button.className = button.className.replace('bg-gray-200 hover:bg-gray-300', 'bg-green-500 text-white');
+                feedbackMessageEl.textContent = "Betul!";
+                feedbackMessageEl.className = feedbackMessageEl.className.replace('text-red-500', 'text-green-500');
+            } else {
+                button.className = button.className.replace('bg-gray-200 hover:bg-gray-300', 'bg-red-500 text-white');
+                feedbackMessageEl.textContent = "Salah!";
+                feedbackMessageEl.className = feedbackMessageEl.className.replace('text-green-500', 'text-red-500');
+                const correctButton = Array.from(optionsContainerEl.children).find(btn => btn.textContent === currentQuestion.answer);
+                if (correctButton) correctButton.className = correctButton.className.replace('bg-gray-200 hover:bg-gray-300', 'bg-green-500 text-white');
+            }
+            Array.from(optionsContainerEl.children).forEach(btn => btn.disabled = true);
+        }
+        function showDetailsInput() {
+            stopTimer();
+            quizContentEl.classList.add('hidden');
+            detailsInputContainerEl.classList.remove('hidden');
+        }
+        function showResults() {
+            detailsInputContainerEl.classList.add('hidden');
+            resultsContainerEl.classList.remove('hidden');
+            studentInfoEl.textContent = `Nama: ${studentName}, Kelas: ${studentClass}`;
+            finalScoreEl.textContent = `Skor Akhir: ${score} / ${quizQuestions.length}`;
+            const seconds = Math.floor(timeTaken);
+            const minutes = Math.floor(seconds / 60);
+            timeTakenInfoEl.textContent = `Masa Diambil: ${minutes} minit ${seconds % 60} saat`;
+            const percentage = (score / quizQuestions.length) * 100;
+            if (percentage === 100) resultMessageEl.textContent = "Tahniah! Anda seorang pakar sejarah Malaysia!";
+            else if (percentage >= 70) resultMessageEl.textContent = "Hebat! Anda mempunyai pengetahuan yang baik tentang kemerdekaan.";
+            else if (percentage >= 50) resultMessageEl.textContent = "Bagus! Anda perlu mengulang kaji sedikit lagi.";
+            else resultMessageEl.textContent = "Terus mencuba! Banyak lagi yang anda boleh pelajari.";
+        }
+        function generateCertificate() {
+            resultsContainerEl.classList.add('hidden');
+            certificateContainerEl.classList.remove('hidden');
+            certStudentNameEl.textContent = studentName;
+            certStudentClassEl.textContent = studentClass;
+            certFinalScoreEl.textContent = `${score} / ${quizQuestions.length}`;
+            certDateEl.textContent = new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+        nextBtnEl.addEventListener('click', () => {
+            if (currentQuestionIndex === quizQuestions.length - 1) showDetailsInput();
+            else {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        });
+        submitDetailsBtnEl.addEventListener('click', async () => {
+            studentName = studentNameInputEl.value || "Pelajar tidak diketahui";
+            studentClass = studentClassInputEl.value || "Kelas tidak diketahui";
+            statusMessageEl.innerHTML = '<div class="flex justify-center items-center"><div class="loading-spinner"></div><span class="ml-2">Menyimpan data...</span></div>';
+            submitDetailsBtnEl.disabled = true;
+            const data = { name: studentName, class: studentClass, score: `${score}/${quizQuestions.length}`, time: timeTaken };
+            try {
+                await fetch(googleAppsScriptURL, { method: 'POST', mode: 'no-cors', cache: 'no-cache', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+                statusMessageEl.textContent = "Data berjaya disimpan!";
+                statusMessageEl.className = statusMessageEl.className.replace('text-red-500', 'text-green-500');
+            } catch (error) {
+                console.error('Ralat:', error);
+                statusMessageEl.textContent = "Ralat: Gagal menyimpan data.";
+                statusMessageEl.className = statusMessageEl.className.replace('text-green-500', 'text-red-500');
+            } finally {
+                submitDetailsBtnEl.disabled = false;
+                showResults();
+            }
+        });
+        startQuizBtnEl.addEventListener('click', startQuiz);
+        generateCertBtnEl.addEventListener('click', generateCertificate);
+        printCertBtnEl.addEventListener('click', () => window.print());
+    </script>
+</body>
+</html>
